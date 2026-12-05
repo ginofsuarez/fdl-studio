@@ -6,7 +6,7 @@ type Step = { title: string; text: string; tag: string };
 export type HomeCopy = {
   hero: {
     eyebrow: string; title: string; rotating: string[]; lead: string; primary: string; secondary: string;
-    chat: { title: string; greeting: string; placeholder: string; send: string; hint: string; thinking: string; reply: string };
+    chat: { title: string; greeting: string; placeholder: string; send: string; hint: string; thinking: string; reply: string; close: string };
   };
   services: { title: string; intro: string; items: Card[] };
   process: { title: string; intro: string; signal: string; action: string; thinking: string[]; steps: Step[] };
@@ -40,6 +40,7 @@ export const home: Record<Lang, HomeCopy> = {
         hint: 'Enter to send · Shift+Enter for a new line',
         thinking: 'Reading',
         reply: 'Thanks! Add your contact details below and we’ll get back to you.',
+        close: 'Close chat',
       },
       secondary: 'See our services',
     },
@@ -152,6 +153,7 @@ export const home: Record<Lang, HomeCopy> = {
         hint: 'Enter para enviar · Shift+Enter para nueva línea',
         thinking: 'Leyendo',
         reply: '¡Gracias! Completa tus datos de contacto abajo y te responderemos.',
+        close: 'Cerrar chat',
       },
       secondary: 'Ver servicios',
     },
@@ -264,6 +266,7 @@ export const home: Record<Lang, HomeCopy> = {
         hint: 'Entrée pour envoyer · Maj+Entrée pour une nouvelle ligne',
         thinking: 'Lecture',
         reply: 'Merci! Ajoutez vos coordonnées ci-dessous et nous vous répondrons.',
+        close: 'Fermer le chat',
       },
       secondary: 'Nos services',
     },
