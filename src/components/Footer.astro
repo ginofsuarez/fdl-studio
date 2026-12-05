@@ -56,7 +56,7 @@ const columns = [
       <h2 class="site-footer__title">{t('footer.ctaTitle')}</h2>
       <p>{t('footer.ctaText')}</p>
       <div class="site-footer__actions">
-        <a class="site-footer__btn" href={`${home}#contact`}>{t('cta.contact')}</a>
+        <a class="btn btn--primary btn--sm" href={`${home}#contact`}>{t('cta.contact')}</a>
         <a class="site-footer__mail" href={`mailto:${site.email}`}>{site.email}</a>
       </div>
     </div>
@@ -100,12 +100,6 @@ const columns = [
   /* CTA column (in place of Reducto's newsletter) */
   .site-footer__cta p { margin: 0 0 var(--space-5); color: var(--footer-muted); line-height: var(--leading-body); }
   .site-footer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
-  .site-footer__btn {
-    display: inline-block; padding: 0.7rem 1.1rem; border-radius: var(--radius-sm);
-    background: var(--color-accent); color: #fff; font-weight: 600; text-decoration: none;
-    transition: background var(--duration) var(--ease);
-  }
-  .site-footer__btn:hover { background: #b5532f; }
   .site-footer__mail { font-size: var(--text-sm); color: var(--footer-text); text-underline-offset: 0.2em; }
 
   /* Giant halftone wordmark, cropped at the bottom */
@@ -127,7 +121,7 @@ const columns = [
     color: transparent;
     background:
       radial-gradient(circle, rgb(255 255 255 / 0.14) 0.9px, transparent 1.3px) 0 0 / 5px 5px,
-      linear-gradient(90deg, #b5532f 0%, #8f5a48 45%, #b9a59e 100%);
+      linear-gradient(90deg, #c2623a 0%, #8f5a48 45%, #b9a59e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     opacity: 0.55;
