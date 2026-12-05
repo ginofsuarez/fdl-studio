@@ -47,6 +47,9 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
       <header class="hero-chat__head">
         <span class="hero-chat__avatar" aria-hidden="true">✻</span>
         <p class="hero-chat__title">{c.hero.chat.title}</p>
+        <button class="hero-chat__close" type="button" aria-label={c.hero.chat.close}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </header>
       <div class="hero-chat__log" aria-live="polite">
         <p class="hero-chat__msg hero-chat__msg--them">{c.hero.chat.greeting}</p>
@@ -72,6 +75,9 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
         </p>
       </template>
     </aside>
+    <!-- Mobile only: floating button + backdrop; the chat above becomes a bottom sheet -->
+    <button class="chat-fab" type="button" aria-controls="hero-chat" aria-expanded="false" aria-label={c.hero.chat.title}><span aria-hidden="true">✻</span></button>
+    <div class="chat-backdrop" hidden></div>
   </div>
 </section>
 
@@ -451,11 +457,43 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
   .hero-chat__send svg { width: 18px; height: 18px; }
   .hero-chat__send:disabled { opacity: 0.35; cursor: default; }
   .hero-chat__send:not(:disabled):hover { transform: translateY(-1px); }
+  /* Mobile: the chat is a bottom sheet opened by a floating button (desktop keeps it beside the headline) */
+  .chat-fab, .hero-chat__close, .chat-backdrop { display: none; }
+  @media (max-width: 63.99rem) {
+    .hero .hero__inner { z-index: auto; } /* let the fixed sheet and button stack above later sections */
+    .hero-chat {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      max-height: 85vh; overflow-y: auto; border-radius: 18px 18px 0 0;
+      background: var(--color-bg);
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      padding-left: max(1.25rem, env(safe-area-inset-left, 0px)); padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+      transform: translateY(105%); visibility: hidden;
+      transition: transform 320ms var(--ease), visibility 0s linear 320ms;
+    }
+    .hero-chat.is-open { transform: none; visibility: visible; transition: transform 320ms var(--ease), visibility 0s; }
+    .hero-chat__close {
+      display: grid; place-items: center; margin-left: auto; width: 2rem; height: 2rem; border-radius: 50%;
+      color: var(--color-muted); background: transparent; border: 0; cursor: pointer;
+    }
+    .hero-chat__close svg { width: 18px; height: 18px; }
+    .hero-chat__close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .chat-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 65; background: rgb(28 26 25 / 0.35); }
+    .chat-fab {
+      display: grid; place-items: center; position: fixed; z-index: 60;
+      right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 0; cursor: pointer;
+      color: #fff; background: var(--color-accent); font-size: 20px; font-variant-emoji: text;
+      box-shadow: 0 6px 18px -4px rgb(60 30 15 / 0.35);
+      transition: transform var(--duration) var(--ease), opacity var(--duration) var(--ease);
+    }
+    .chat-fab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+    .chat-fab[aria-expanded="true"] { opacity: 0; transform: scale(0.8); pointer-events: none; }
+  }
   .hero-chat__send:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .hero__title { max-width: 13ch; font-size: calc(var(--text-display) - 2pt - 2px); }
   /* All phrases share one grid cell, so the block keeps the tallest phrase's height (no layout shift) */
   .hero__title { display: flex; align-items: baseline; gap: 0.22em; max-width: 14ch; }
-  .hero__glyph { flex: none; width: 0.5em; font-size: 0.55em; line-height: 1; color: var(--color-accent); text-align: center; transform: translateY(-0.18em); }
+  .hero__glyph { font-variant-emoji: text; flex: none; width: 0.5em; font-size: 0.55em; line-height: 1; color: var(--color-accent); text-align: center; transform: translateY(-0.18em); }
   .hero__rotator { display: grid; }
   .hero__phrase {
     grid-area: 1 / 1; opacity: 0;
@@ -473,6 +511,12 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
   .hero__places { letter-spacing: 0.08em; }
   :global(.hero__leaf) { width: min(85vw, 620px); right: -14%; bottom: -30%; }
   @media (min-width: 64rem) { :global(.hero__leaf) { right: -4%; bottom: -18%; } }
+  /* Mobile: the leaf is a background for the hero, at half the previous scale. Like on desktop it sits
+     at the right, partly past the edge (15%), and the section's bottom edge cuts the stem (20% below);
+     it never makes the section taller and stays behind the text and buttons. */
+  @media (max-width: 63.99rem) {
+    :global(.hero__leaf) { --leaf: min(50vw, 15rem); width: var(--leaf); right: calc(var(--leaf) * -0.15); bottom: calc(var(--leaf) * -0.2); }
+  }
 
   /* Softer warm background than the default band, so the white cards read lightly */
   #services { background: var(--color-surface); }
@@ -684,7 +728,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
     font-family: var(--font-mono); font-size: 13px;
   }
   .thinking--flow { grid-column: 2; margin-top: 1.5rem; padding-left: 1.25rem; }
-  .thinking__glyph { width: 1ch; color: var(--color-accent); text-align: center; }
+  .thinking__glyph { width: 1ch; color: var(--color-accent); text-align: center; font-variant-emoji: text; }
   .thinking__word {
     color: var(--color-muted);
     background: linear-gradient(90deg, var(--color-muted) 0%, var(--color-muted) 40%, var(--color-accent) 50%, var(--color-muted) 60%, var(--color-muted) 100%);
@@ -884,7 +928,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
     const glyph = el.querySelector<HTMLElement>('.thinking__glyph')!;
     const word = el.querySelector<HTMLElement>('.thinking__word')!;
     const words: string[] = JSON.parse(el.dataset.words || '[]');
-    const frames = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+    const frames = ['·', '✢', '✳\uFE0E', '✶', '✻', '✽', '✻', '✶', '✳\uFE0E', '✢'];
     let f = 0, w = 0, timers: number[] = [];
     const start = () => {
       if (timers.length) return;
@@ -978,7 +1022,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
   if (title && !calm) {
     const glyph = title.querySelector<HTMLElement>('.hero__glyph')!;
     const phrases = [...title.querySelectorAll<HTMLElement>('.hero__phrase')];
-    const frames = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+    const frames = ['·', '✢', '✳\uFE0E', '✶', '✻', '✽', '✻', '✶', '✳\uFE0E', '✢'];
     let f = 0, current = 0, timers: number[] = [];
     const start = () => {
       if (timers.length) return;
@@ -997,13 +1041,30 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
 </script>
 
 <script>
-  // Small screens: the hero CTA scrolls to the chat and puts the cursor in it.
+  // Mobile: the chat is a bottom sheet. The floating button and the hero CTA open it.
+  const sheetQuery = matchMedia('(max-width: 63.99rem)');
+  const sheet = document.getElementById('hero-chat');
+  const fab = document.querySelector<HTMLButtonElement>('.chat-fab');
+  const backdrop = document.querySelector<HTMLElement>('.chat-backdrop');
+  const openSheet = () => {
+    if (!sheet || !fab || !backdrop) return;
+    sheet.classList.add('is-open'); backdrop.hidden = false; fab.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => sheet.querySelector<HTMLTextAreaElement>('.hero-chat__input')?.focus({ preventScroll: true }), 320);
+  };
+  const closeSheet = () => {
+    if (!sheet || !fab || !backdrop || !sheet.classList.contains('is-open')) return;
+    sheet.classList.remove('is-open'); backdrop.hidden = true; fab.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+  fab?.addEventListener('click', openSheet);
+  backdrop?.addEventListener('click', closeSheet);
+  sheet?.querySelector('.hero-chat__close')?.addEventListener('click', () => { closeSheet(); fab?.focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  sheetQuery.addEventListener('change', (e) => { if (!e.matches) closeSheet(); });
   document.querySelector<HTMLAnchorElement>('.hero__chat-cta')?.addEventListener('click', (e) => {
-    const box = document.querySelector<HTMLTextAreaElement>('.hero-chat__input');
-    if (!box) return;
-    e.preventDefault();
-    document.getElementById('hero-chat')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-    box.focus({ preventScroll: true });
+    if (!sheetQuery.matches) return;
+    e.preventDefault(); openSheet();
   });
 
   // Hero chat: no backend yet. On send, show the message, "think", reply, then hand the text
@@ -1038,7 +1099,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
       input.value = ''; sync();
       const thinking = bubble('chat-thinking');
       const glyph = thinking.querySelector<HTMLElement>('.thinking__glyph')!;
-      const frames = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+      const frames = ['·', '✢', '✳\uFE0E', '✶', '✻', '✽', '✻', '✶', '✳\uFE0E', '✢'];
       let f = 0; const spin = window.setInterval(() => { glyph.textContent = frames[f = (f + 1) % frames.length]; }, 120);
       window.setTimeout(() => {
         clearInterval(spin); thinking.remove();
@@ -1050,6 +1111,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
         if (message && text) message.value = message.value ? `${message.value}\n\n${text}` : text;
         contact.querySelectorAll<HTMLInputElement>('input[name="topics"]').forEach((box) => { if (topics.includes(box.value)) box.checked = true; });
         window.setTimeout(() => {
+          closeSheet();
           document.getElementById('contact')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
           contact.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
         }, 1100);
