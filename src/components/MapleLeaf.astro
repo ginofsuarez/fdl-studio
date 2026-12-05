@@ -1,10 +1,60 @@
 ---
-/* Thin-line maple leaf used as a decorative watermark. */
+/* Thin-line maple leaf used as a decorative watermark.
+   Seasonal: from Dec 1 to Jan 6 (visitor's local date, see Base.astro) the leaf turns into a
+   Christmas tree — lights along its outline, a light rising up the central vein and a star on top. */
 interface Props { class?: string; style?: string }
 const { class: cls = '', style } = Astro.props;
+
+// Bulbs along the outline (skipping the trunk and the star), like a garland draped on the tree.
+const outline: [number, number][] = [[50,4],[57,19],[65,15],[61,39],[75,25],[79,33],[93,29],[87,47],[95,51],[71,68],[75,76],[52,72],[52,97],[48,97],[48,72],[25,76],[29,68],[5,51],[13,47],[7,29],[21,33],[25,25],[39,39],[35,15],[43,19]];
+const edge: { x: number; y: number; n: number }[] = [];
+{
+  const step = 6.5; let carry = step / 2, k = 0;
+  for (let i = 0; i < outline.length; i++) {
+    const [x1, y1] = outline[i], [x2, y2] = outline[(i + 1) % outline.length];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    let d = carry;
+    while (d < len) {
+      const x = x1 + ((x2 - x1) * d) / len, y = y1 + ((y2 - y1) * d) / len;
+      if (!(y > 73 && Math.abs(x - 50) < 3) && Math.hypot(x - 50, y - 4) > 5) edge.push({ x: +x.toFixed(2), y: +y.toFixed(2), n: k++ });
+      d += step;
+    }
+    carry = d - len;
+  }
+}
 ---
 <svg class:list={['watermark', cls]} style={style} viewBox="0 0 100 100" fill="none"
   stroke="currentColor" stroke-width="0.35" stroke-linejoin="round" aria-hidden="true">
   <path d="M50 4 L57 19 L65 15 L61 39 L75 25 L79 33 L93 29 L87 47 L95 51 L71 68 L75 76 L52 72 L52 97 L48 97 L48 72 L25 76 L29 68 L5 51 L13 47 L7 29 L21 33 L25 25 L39 39 L35 15 L43 19 Z" />
   <path d="M50 12 V97 M50 58 L78 34 M50 58 L22 34 M50 44 L60 32 M50 44 L40 32 M50 66 L66 58 M50 66 L34 58" />
+  <g class="festive" stroke="none">
+    {edge.map((l) => <circle class={`festive__bulb festive__bulb--edge festive__bulb--${(l.n + 2) % 4}`} cx={l.x} cy={l.y} r="0.6" style={`--n:${l.n + 3}`} />)}
+    <circle class="festive__rise" cx="50" cy="0" r="0.63" />
+    <circle class="festive__rise festive__rise--late" cx="50" cy="0" r="0.63" />
+    <circle class="festive__halo" cx="50" cy="4" r="3.4" />
+    <circle class="festive__star" cx="50" cy="4" r="1.9" />
+  </g>
 </svg>
+
+<style>
+  .festive { display: none; }
+  :global(html.is-festive) .festive { display: inline; }
+  :global(html.is-festive) .watermark { color: color-mix(in oklab, var(--color-green) 22%, var(--color-watermark)); }
+
+  .festive__bulb { opacity: 0.9; animation: bulb-twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--n) * -0.37s); }
+  .festive__bulb--edge { animation-duration: 3.1s; } /* outline garland: smaller, on its own rhythm */
+  .festive__bulb--0 { fill: var(--color-accent); }
+  .festive__bulb--1 { fill: var(--color-green); }
+  .festive__bulb--2 { fill: #e0a82e; }
+  .festive__bulb--3 { fill: #c0392b; }
+  @keyframes bulb-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.25; } }
+
+  /* A light rising up the central vein to the star, like the site's signal rails */
+  .festive__rise { fill: #e0a82e; transform: translateY(97px); animation: rise 3.2s linear infinite; }
+  .festive__rise--late { animation-delay: -1.6s; }
+  @keyframes rise { 0% { transform: translateY(97px); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { transform: translateY(12px); opacity: 0; } }
+
+  .festive__star { fill: #e0a82e; }
+  .festive__halo { fill: #e0a82e; opacity: 0.25; transform-box: fill-box; transform-origin: center; animation: halo 2s ease-in-out infinite; }
+  @keyframes halo { 0%, 100% { transform: scale(0.7); opacity: 0.15; } 50% { transform: scale(1.15); opacity: 0.35; } }
+</style>

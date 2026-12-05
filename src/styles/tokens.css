@@ -12,8 +12,9 @@
   --color-taupe-strong: #b9a59e; /* hover / emphasis on taupe */
 
   /* Color — accent (terracotta, use sparingly) */
-  --color-accent: #a4492f;
-  --color-accent-soft: #e9d3cb;
+  --color-accent: #c2623a;
+  --color-green: #2c9673;        /* secondary signal color (flow diagram) */
+  --color-accent-soft: #f3dcd2;
 
   /* Color — ink */
   --color-ink: #1a1a1a;          /* headings, primary text */
@@ -29,6 +30,8 @@
 
   /* Typography */
   --font-display: 'Poppins', system-ui, sans-serif;
+  --font-heading: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --text-xs: 0.75rem;     /* 12 */
@@ -61,8 +64,9 @@
   --space-10: 8rem;
 
   --section-y: clamp(4rem, 3rem + 5vw, 8rem);
-  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
-  --container: 72rem;
+  /* Page width after aicraft.io: stepped max-width (includes the gutter), see media queries at the end */
+  --gutter: 1.25rem;
+  --container: 100vw;
   --container-narrow: 46rem;
 
   /* Shape & motion */
@@ -72,3 +76,10 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration: 220ms;
 }
+
+/* Stepped page width (matches aicraft.io's container) */
+@media (min-width: 40rem) { :root { --gutter: 1.5rem; --container: 640px; } }
+@media (min-width: 48rem) { :root { --container: 768px; } }
+@media (min-width: 64rem) { :root { --gutter: 2rem; --container: 1000px; } }
+@media (min-width: 80rem) { :root { --container: 1120px; } }
+@media (min-width: 96rem) { :root { --container: 1200px; } }
