@@ -35,6 +35,15 @@ const site = Astro.site ?? new URL('https://fdlstudio.net');
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Seasonal: Christmas lights on the maple leaf from Dec 1 to Jan 6 (visitor's local date). Add ?festive=1 / ?festive=0 to preview or turn it off. -->
+    <script is:inline>
+      (function () {
+        var q = new URLSearchParams(location.search).get('festive');
+        var d = new Date(), m = d.getMonth(), day = d.getDate();
+        var season = m === 11 || (m === 0 && day <= 6);
+        if (q === '1' || (q !== '0' && season)) document.documentElement.classList.add('is-festive');
+      })();
+    </script>
   </head>
   <body>
     <Header lang={lang} />
