@@ -140,6 +140,7 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
   <div class="container">
     <SectionHead num="02" title={c.process.title} id="process-title">{c.process.intro}</SectionHead>
     <!-- Layered flow after aicraft.io's platform stack: ideas rise on the left, feedback flows back on the right -->
+    <div class="process">
     <div class="flow">
       <div class="flow__rail flow__rail--signal" aria-hidden="true">
         <span class="flow__dot" style="--delay:0s; --rest:80%"></span>
@@ -169,6 +170,17 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
         <span class="thinking__glyph">✻</span>
         <span class="thinking__word">{c.process.thinking[0]}…</span>
       </p>
+    </div>
+    <!-- Plain list mirroring the flow, same order (last step on top) -->
+    <ol class="process__list" aria-hidden="true">
+      {c.process.steps.map((s, i) => (
+        <li class="process__row">
+          <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="process__title">{s.title}</span>
+          <span class="process__text">{s.text}</span>
+        </li>
+      ))}
+    </ol>
     </div>
   </div>
 </section>
@@ -582,6 +594,28 @@ const offices = site.offices.map((o) => ({ ...o, countryName: o.country[lang] })
   .flow__rail--action .flow__dot { animation: flow-fall 3s linear var(--delay) infinite; }
   @keyframes flow-rise { from { top: calc(100% - 1.75rem); } to { top: 0%; } }
   @keyframes flow-fall { from { top: 1.75rem; } to { top: 100%; } }
+
+  /* Right-hand list that mirrors the flow */
+  .process { display: grid; gap: 2.5rem; }
+  .process .flow { width: 100%; }
+  .process__list {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column-reverse; align-self: center;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .process__row {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 1.25rem; row-gap: 0.25rem; align-items: baseline;
+    padding: 1.5rem 0; border-top: 1px solid var(--color-line);
+  }
+  .process__list > :last-child { border-top: 1px solid var(--color-line); }
+  .process__num { font-family: var(--font-mono); font-size: 12px; color: var(--color-accent); }
+  .process__title { font-family: var(--font-heading); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: var(--color-ink); }
+  .process__text { grid-column: 2; font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); }
+  @media (min-width: 64rem) {
+    .process { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5rem; }
+    .process__row { grid-template-columns: auto 1fr auto; }
+    .process__text { grid-column: auto; text-align: right; }
+  }
 
   /* Ways to work together — case-style cards */
   .models { display: grid; gap: 1rem; }
